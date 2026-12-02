@@ -1131,6 +1131,7 @@ a { color: inherit; text-decoration: none; }
 /* Section 2: Files (Variant C+) */
 .files-section {
   padding-top: 72px;
+  padding-bottom: 64px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -2496,7 +2497,7 @@ a { color: inherit; text-decoration: none; }
     gap: 10px;
   }
 
-  .files-section { padding-top: 24px; gap: 10px; }
+  .files-section { padding-top: 24px; padding-bottom: 32px; gap: 10px; }
   .section-header h2 { font-size: 20px; }
 
   .files-card.is-idle { display: none; }
