@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>matn — O‘zbek Alifbo Konvertori (Eski lotin, Yangi lotin, Kirill)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#converterSection" class="brand" aria-label="matn.hubservis.uz">
+        <span class="brand-mark" aria-hidden="true">Aa</span>
+        <span class="brand-text">
+          <strong class="brand-name">matn</strong>
+          <span class="brand-domain">hubservis.uz</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Asosiy bo‘limlar">
+        <a href="#converterSection" class="nav-item active" data-nav="converter">Matn o‘girish</a>
+        <a href="#filesSection" class="nav-item" data-nav="files">Fayllar</a>
+        <button type="button" id="navSpellBtn" class="nav-item" data-nav="spell">Imlo tekshiruv</button>
+      </nav>
+
+      <div class="header-spacer"></div>
+
+      <div class="header-actions">
+        <div class="lang-menu-wrap">
+          <button type="button" id="settingsDropdownBtn" class="lang-btn" aria-expanded="false" aria-haspopup="true">
+            <span>O‘zbekcha</span>
+            <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="settingsPopover" class="settings-popover hidden" role="dialog" aria-label="Sozlamalar">
+            <div class="popover-section">
+              <span class="popover-label">Tutuq belgisi</span>
+              <select id="apostropheMode" class="popover-select">
+                <option value="ʼ" selected>ʼ (rasmiy U+02BC)</option>
+                <option value="'">' (oddiy apostrof)</option>
+              </select>
+            </div>
+            <label class="popover-check">
+              <input type="checkbox" id="preserveUrls" checked />
+              <span>URL va email saqlash</span>
+            </label>
+            <div class="popover-divider"></div>
+            <div class="popover-auth">
+              <div id="authLoggedOutBox">
+                <button type="button" id="googleLoginBtn" class="btn-google-mini">
+                  <svg class="icon-16" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89Z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3.02c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.28v3.12A12 12 0 0 0 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.28 14.27A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.27V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.12Z"/>
+                    <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.12C6.23 6.88 8.88 4.77 12 4.77Z"/>
+                  </svg>
+                  <span>Google bilan kirish (2 GB)</span>
+                </button>
+              </div>
+              <div id="authLoggedInBox" class="hidden">
+                <div class="auth-user-meta">
+                  <strong id="userNameLabel">-</strong>
+                  <span id="userPlanPill" class="mini-pill">Tekin</span>
+                </div>
+                <div class="auth-user-btns">
+                  <button type="button" id="openBillingBtn" class="btn-link-sm">Tariflar (2 GB)</button>
+                  <button type="button" id="logoutBtn" class="btn-link-sm muted">Chiqish</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="themeToggle" class="icon-square-btn" aria-label="Mavzuni almashtirish" title="Yorug‘ / Qorong‘i mavzu">
+          <svg id="themeIconMoon" class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg id="themeIconSun" class="icon-18 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+
+        <button type="button" id="mobileMenuBtn" class="icon-square-btn mobile-only" aria-label="Menyu">
+          <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobileDrawer" class="mobile-drawer hidden">
+      <a href="#converterSection" class="mobile-nav-link" data-mobile-nav="converter">Matn o‘girish</a>
+      <a href="#filesSection" class="mobile-nav-link" data-mobile-nav="files">Fayllar</a>
+      <button type="button" id="mobileSpellLink" class="mobile-nav-link">Imlo tekshiruv</button>
+      <button type="button" id="mobileThemeBtn" class="mobile-nav-link">Yorug‘ / Qorong‘i mavzu</button>
+      <button type="button" id="mobileBillingBtn" class="mobile-nav-link">Katta fayllar (2 GB) · Kirish</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Section 1: Text Converter -->
+    <section id="converterSection" class="converter-section" aria-label="Matn alifbo konvertori">
+      <div class="editor-card">
+        <!-- Script Bar (Desktop) -->
+        <div class="script-bar">
+          <div class="script-group source-group">
+            <div class="segmented" id="sourceTabs" role="tablist" aria-label="Manba alifbo">
+              <button type="button" class="seg-tab active" data-script="auto" role="tab" aria-selected="true">
+                <span class="seg-label">Avtomatik</span>
+                <span class="seg-hint" id="autoDetectedHint">✓ Eski lotin</span>
+              </button>
+              <button type="button" class="seg-tab" data-script="latin1995" role="tab" aria-selected="false">
+                <span class="seg-label">Eski lotin</span>
+                <span class="seg-hint">O‘ G‘</span>
+              </button>
+              <button type="button" class="seg-tab" data-script="latin2026" role="tab" aria-selected="false">
+                <span class="seg-label">Yangi lotin</span>
+                <span class="seg-hint">Ö Ğ</span>
+              </button>
+              <button type="button" class="seg-tab" data-script="cyrillic" role="tab" aria-selected="false">
+                <span class="seg-label">Kirill</span>
+                <span class="seg-hint">Ў Ғ</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="swapBtn" class="swap-circle" title="Yo‘nalishni almashtirish" aria-label="Yo‘nalishni almashtirish">
+            <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 6h18"/><path d="m7 22-4-4 4-4"/><path d="M21 18H3"/></svg>
+          </button>
+
+          <div class="script-group target-group">
+            <div class="segmented" id="targetTabs" role="tablist" aria-label="Natija alifbo">
+              <button type="button" class="seg-tab" data-script="latin1995" role="tab" aria-selected="false">
+                <span class="seg-label">Eski lotin</span>
+                <span class="seg-hint">O‘ G‘</span>
+              </button>
+              <button type="button" class="seg-tab" data-script="latin2026" role="tab" aria-selected="false">
+                <span class="seg-label">Yangi lotin</span>
+                <span class="seg-hint">Ö Ğ</span>
+              </button>
+              <button type="button" class="seg-tab active" data-script="cyrillic" role="tab" aria-selected="true">
+                <span class="seg-label">Kirill</span>
+                <span class="seg-hint">Ў Ғ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Editors -->
+        <div class="editors-grid">
+          <!-- Input Pane -->
+          <div class="editor-pane input-pane">
+            <!-- Mobile-only top source tabs -->
+            <div class="mobile-tabs-wrap">
+              <div class="segmented" id="mobileSourceTabs">
+                <button type="button" class="seg-tab active" data-script="auto"><span class="seg-label">Avtomatik</span><span class="seg-hint" id="mobileAutoHint">✓ Eski lotin</span></button>
+                <button type="button" class="seg-tab" data-script="latin1995"><span class="seg-label">Eski lotin</span><span class="seg-hint">O‘ G‘</span></button>
+                <button type="button" class="seg-tab" data-script="latin2026"><span class="seg-label">Yangi lotin</span><span class="seg-hint">Ö Ğ</span></button>
+                <button type="button" class="seg-tab" data-script="cyrillic"><span class="seg-label">Kirill</span><span class="seg-hint">Ў Ғ</span></button>
+              </div>
+            </div>
+
+            <div class="editor-input-stage">
+              <div id="inputBackdrop" class="editor-backdrop" aria-hidden="true"></div>
+              <textarea
+                id="inputText"
+                class="editor-textarea"
+                placeholder="Matn yozing yoki joylashtiring (Ctrl+V)..."
+                spellcheck="false"
+              ></textarea>
+              <button type="button" id="clearInputBtn" class="clear-x-btn hidden" title="Tozalash" aria-label="Matnni tozalash">
+                <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+
+            <!-- Inline Spelling Bar -->
+            <div id="inlineSpellBar" class="inline-spell-bar hidden" aria-live="polite">
+              <div class="spell-bar-count">
+                <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span id="inlineSpellCount">0 ta xato</span>
+              </div>
+              <div id="inlineSpellChips" class="inline-spell-chips"></div>
+              <button type="button" id="inlineFixBtn" class="inline-fix-btn">Tuzatish</button>
+            </div>
+
+            <!-- Mobile-only Input Footer -->
+            <div class="mobile-pane-footer">
+              <div class="mobile-counts">
+                <span id="mobileInputStats" class="tabular">0 so‘z · 0 belgi</span>
+                <button type="button" id="mobileSpellSummaryBtn" class="mobile-spell-link hidden">0 ta imlo xatosi</button>
+              </div>
+              <div class="mobile-footer-btns">
+                <button type="button" id="mobilePasteBtn" class="icon-square-btn" title="Joylashtirish" aria-label="Joylashtirish">
+                  <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                </button>
+                <button type="button" id="mobileClearBtn" class="icon-square-btn" title="Tozalash" aria-label="Tozalash">
+                  <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Swap Row -->
+          <div class="mobile-swap-row">
+            <div class="swap-line"></div>
+            <button type="button" id="mobileSwapBtn" class="mobile-swap-circle" aria-label="Almashtirish">
+              <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>
+            </button>
+            <div class="swap-line"></div>
+          </div>
+
+          <div class="editor-divider"></div>
+
+          <!-- Output Pane -->
+          <div class="editor-pane output-pane">
+            <!-- Mobile-only target tabs -->
+            <div class="mobile-tabs-wrap">
+              <div class="segmented" id="mobileTargetTabs">
+                <button type="button" class="seg-tab" data-script="latin1995"><span class="seg-label">Eski lotin</span><span class="seg-hint">O‘ G‘</span></button>
+                <button type="button" class="seg-tab" data-script="latin2026"><span class="seg-label">Yangi lotin</span><span class="seg-hint">Ö Ğ</span></button>
+                <button type="button" class="seg-tab active" data-script="cyrillic"><span class="seg-label">Kirill</span><span class="seg-hint">Ў Ғ</span></button>
+              </div>
+            </div>
+
+            <div class="editor-output-stage">
+              <div id="outputBackdrop" class="editor-backdrop" aria-hidden="true"></div>
+              <textarea
+                id="outputText"
+                class="editor-textarea output-textarea"
+                readonly
+                placeholder="O‘girilgan matn natijasi shu yerda ko‘rinadi..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+
+            <!-- Mobile-only Output Footer -->
+            <div class="mobile-pane-footer">
+              <span id="mobileOutputStats" class="muted-meta tabular">0 belgi · 0 ms</span>
+              <div class="mobile-footer-btns">
+                <button type="button" id="mobileDownloadTxtBtn" class="icon-square-btn" title="TXT yuklash" aria-label="TXT yuklash">
+                  <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+                <button type="button" id="mobileCopyBtn" class="btn-primary-sm">Nusxa olish</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Editor Footer -->
+        <div class="editor-footer">
+          <div class="footer-half input-footer">
+            <div class="counter-group tabular">
+              <span><strong id="inWords">0</strong> <span class="muted">so‘z</span></span>
+              <span><strong id="inChars">0</strong> <span class="muted">belgi</span></span>
+              <span><strong id="inSentences">0</strong> <span class="muted">gap</span></span>
+            </div>
+            <div class="footer-spacer"></div>
+            <span id="inLimitCount" class="limit-counter tabular">0 / 10 000</span>
+            <span class="v-sep"></span>
+            <button type="button" id="pasteBtn" class="ghost-action-btn">
+              <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              <span>Joylashtirish</span>
+            </button>
+          </div>
+
+          <div class="editor-divider"></div>
+
+          <div class="footer-half output-footer">
+            <div class="counter-group tabular">
+              <span><strong id="outWords">0</strong> <span class="muted">so‘z</span></span>
+              <span><strong id="outChars">0</strong> <span class="muted">belgi</span></span>
+              <span><strong id="outTime">0 ms</strong></span>
+            </div>
+            <div class="footer-spacer"></div>
+            <button type="button" id="downloadTextBtn" class="icon-square-btn" title="Natijani .txt yuklab olish" aria-label="Natijani .txt yuklab olish">
+              <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button type="button" id="copyBtn" class="btn-primary">
+              <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span id="copyBtnLabel">Nusxa olish</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Settings Accordion -->
+      <div class="mobile-options-wrap">
+        <button type="button" id="mobileOptionsToggle" class="mobile-options-btn" aria-expanded="false">
+          <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <strong>Sozlamalar</strong>
+          <span class="header-spacer"></span>
+          <span id="mobileOptionsSummary" class="muted-meta">ʼ rasmiy · URL saqlanadi</span>
+          <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="mobileOptionsBody" class="mobile-options-body hidden">
+          <div class="popover-section">
+            <span class="popover-label">Tutuq belgisi</span>
+            <select id="mobileApostropheMode" class="popover-select">
+              <option value="ʼ" selected>ʼ (rasmiy U+02BC)</option>
+              <option value="'">' (oddiy apostrof)</option>
+            </select>
+          </div>
+          <label class="popover-check">
+            <input type="checkbox" id="mobilePreserveUrls" checked />
+            <span>URL va email saqlash</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Detailed Spellcheck Drawer (opens on "Tuzatish" or "Imlo tekshiruv") -->
+      <section id="spellPanel" class="spell-drawer hidden" aria-live="polite" aria-label="Batafsil imlo tekshiruvi">
+        <div class="spell-drawer-head">
+          <div class="spell-drawer-title">
+            <h3>Imlo tekshiruvi (Orfografiya)</h3>
+            <span id="spellScriptPill" class="pill-badge">Eski lotin</span>
+            <span id="spellSummaryText" class="muted-meta tabular">Tekshirilmoqda...</span>
+          </div>
+          <div class="spell-drawer-actions">
+            <button type="button" id="spellFixAllBtn" class="btn-primary-sm hidden">Hammasini tuzatish</button>
+            <button type="button" id="spellRecheckBtn" class="btn-outline-sm">Qayta tekshirish</button>
+            <button type="button" id="spellCloseBtn" class="btn-ghost-sm">Yopish</button>
+          </div>
+        </div>
+        <div id="spellEmptyState" class="spell-empty hidden">
+          <svg class="icon-20 ok-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Imlo xatolari topilmadi — barcha so‘zlar o‘zbek imlo lug‘atiga mos keldi.</span>
+        </div>
+        <ul id="spellIssuesList" class="spell-issues-list"></ul>
+      </section>
+    </section>
+
+    <!-- Section 2: Files Conversion (Variant C+ States 1..7) -->
+    <section id="filesSection" class="files-section" aria-label="Fayllarni o‘girish">
+      <div class="section-header">
+        <h2>Fayllarni o‘girish</h2>
+      </div>
+
+      <!-- Desktop File Converter Card -->
+      <div id="filesCard" class="files-card">
+        <!-- Toolbar -->
+        <div class="files-toolbar">
+          <div class="file-slot">
+            <div id="fileBadgeBox" class="file-badge-box is-empty">
+              <svg id="fileEmptyIcon" class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+              <span id="fileBadgeExt" class="file-ext-text hidden">DOCX</span>
+              <span id="fileDoneBadge" class="file-done-dot hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+            <div class="file-slot-copy">
+              <strong id="fileSlotTitle" class="is-muted">Fayl tanlanmagan</strong>
+              <span id="fileSlotMeta" class="file-slot-sub">Avval faylni yuklang</span>
+            </div>
+            <button type="button" id="removeFileBtn" class="remove-file-btn hidden" title="Faylni yopish" aria-label="Faylni yopish">
+              <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="header-spacer"></div>
+
+          <div class="file-target-group">
+            <span class="target-label">Natija:</span>
+            <div class="segmented" id="fileTargetTabs" role="tablist" aria-label="Fayl natija alifbosi">
+              <button type="button" class="seg-tab" data-script="latin1995" role="tab"><span class="seg-label">Eski lotin</span><span class="seg-hint">O‘ G‘</span></button>
+              <button type="button" class="seg-tab active" data-script="latin2026" role="tab"><span class="seg-label">Yangi lotin</span><span class="seg-hint">Ö Ğ</span></button>
+              <button type="button" class="seg-tab" data-script="cyrillic" role="tab"><span class="seg-label">Kirill</span><span class="seg-hint">Ў Ғ</span></button>
+            </div>
+          </div>
+
+          <div class="header-spacer"></div>
+
+          <div class="file-actions-slot">
+            <div class="split-download-wrap">
+              <div id="splitDownloadBtn" class="split-download is-disabled">
+                <button type="button" id="fileDownloadMainBtn" class="split-main-btn" disabled>
+                  <svg class="icon-17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Yuklab olish</span>
+                </button>
+                <button type="button" id="fileFormatMenuBtn" class="split-format-btn" disabled aria-expanded="false" aria-haspopup="true">
+                  <span id="splitFormatLabel">DOCX</span>
+                  <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+              </div>
+
+              <!-- State 5: Format Menu -->
+              <div id="formatMenu" class="format-menu hidden" role="menu" aria-label="Qaysi formatda yuklash">
+                <div class="format-menu-head">QAYSI FORMATDA?</div>
+                <div id="formatMenuItems" class="format-menu-items"></div>
+                <div class="format-menu-divider"></div>
+                <button type="button" id="copyFileTextBtn" class="format-menu-copy">
+                  <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>Matnni nusxalash</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Body (540px desktop) -->
+        <div class="files-body">
+          <input id="fileInput" type="file" accept=".docx,.pdf,.txt,.xlsx,.csv,.tsv,.md,.srt,.vtt,.html,.htm,.xml,.json,.jsonl,.log" hidden />
+
+          <!-- State 1 & 2: Dropzone (Idle & Drag-over) -->
+          <div id="fileDropzone" class="file-dropzone" tabindex="0" role="button" aria-label="Fayl yuklash maydoni">
+            <div class="doc-stack-illustration" aria-hidden="true">
+              <div class="mini-doc doc-pdf">
+                <span class="mini-tag tag-pdf">PDF</span>
+                <span class="mini-line w1"></span>
+                <span class="mini-line w2"></span>
+                <span class="mini-line w3"></span>
+                <span class="mini-line w4"></span>
+              </div>
+              <div class="mini-doc doc-txt">
+                <span class="mini-tag tag-txt">TXT</span>
+                <span class="mini-line w1"></span>
+                <span class="mini-line w2"></span>
+                <span class="mini-line w3"></span>
+                <span class="mini-line w4"></span>
+              </div>
+              <div class="mini-doc doc-docx">
+                <span class="mini-tag tag-docx">DOCX</span>
+                <span class="mini-line w1"></span>
+                <span class="mini-line w2"></span>
+                <span class="mini-line w3"></span>
+                <span class="mini-line w4"></span>
+              </div>
+              <div class="upload-badge-circle">
+                <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+            </div>
+
+            <h3 id="dropzoneTitle">Faylni shu yerga tashlang</h3>
+            <p id="dropzoneSubtitle">O‘girish avtomatik boshlanadi — tugmani bosish shart emas</p>
+
+            <div id="dropzoneControls" class="dropzone-controls">
+              <div class="or-divider"><span></span><em>yoki</em><span></span></div>
+              <button type="button" id="chooseFileBtn" class="primary-cta-btn">
+                <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Kompyuterdan tanlash</span>
+              </button>
+              <div class="paste-hint">
+                <span>Nusxalangan faylni</span>
+                <kbd>Ctrl</kbd><span>+</span><kbd>V</kbd>
+                <span>bilan ham qo‘yish mumkin</span>
+              </div>
+              <div class="format-badges-row">
+                <span>DOCX</span><span>PDF</span><span>XLSX</span><span>TXT</span><span>HTML</span><span>CSV</span><span>JSON</span><span>SRT</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- State 3 & 4: Side-by-Side Preview Area (Processing & Result) -->
+          <div id="filePreviewArea" class="preview-area hidden">
+            <div class="preview-col">
+              <div class="preview-col-head">
+                <span class="preview-col-title">Asl fayl</span>
+                <span id="previewSourceBadge" class="script-pill">Eski lotin</span>
+              </div>
+              <div id="previewSourcePage" class="a4-page"></div>
+            </div>
+
+            <button type="button" id="syncScrollBtn" class="sync-scroll-btn active" title="Sinxron aylantirish" aria-label="Sinxron aylantirish">
+              <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </button>
+
+            <div class="preview-col">
+              <div class="preview-col-head">
+                <span class="preview-col-title">Natija</span>
+                <span id="previewTargetBadge" class="script-pill is-accent">Yangi lotin</span>
+                <div class="header-spacer"></div>
+                <span class="diff-legend"><i class="diff-swatch"></i> o‘zgargan harflar</span>
+              </div>
+              <div id="previewOutputPage" class="a4-page"></div>
+            </div>
+
+            <!-- State 3 Floating Progress Panel -->
+            <div id="fileProgressCard" class="progress-floating-card hidden" aria-live="polite">
+              <div class="progress-card-head">
+                <span class="spin-icon" aria-hidden="true"></span>
+                <strong>O‘girilmoqda…</strong>
+                <span class="header-spacer"></span>
+                <span id="fileProgressPct" class="progress-pct tabular">5%</span>
+              </div>
+              <div class="progress-bar-track">
+                <div id="fileProgressFill" class="progress-bar-fill" style="width: 5%"></div>
+              </div>
+              <div class="progress-stages">
+                <div class="stage-row" id="stageUploaded">
+                  <span class="stage-dot"></span>
+                  <span class="stage-name">Fayl yuklandi</span>
+                  <span class="header-spacer"></span>
+                  <span class="stage-meta tabular" id="stageSizeMeta">-</span>
+                </div>
+                <div class="stage-row" id="stageDetected">
+                  <span class="stage-dot"></span>
+                  <span class="stage-name">Alifbo aniqlandi</span>
+                  <span class="header-spacer"></span>
+                  <span class="stage-meta" id="stageScriptMeta">Aniqlanmoqda...</span>
+                </div>
+                <div class="stage-row" id="stageConverting">
+                  <span class="stage-dot"></span>
+                  <span class="stage-name">Matn o‘girilmoqda</span>
+                  <span class="header-spacer"></span>
+                  <span class="stage-meta tabular" id="stageUnitsMeta">-</span>
+                </div>
+                <div class="stage-row" id="stagePackaging">
+                  <span class="stage-dot"></span>
+                  <span class="stage-name">Fayl tayyorlanmoqda</span>
+                  <span class="header-spacer"></span>
+                  <span class="stage-meta" id="stagePackMeta"></span>
+                </div>
+              </div>
+              <div class="progress-card-foot">
+                <span id="fileEtaText" class="muted-meta">Hisoblanmoqda...</span>
+                <button type="button" id="cancelJobBtn" class="cancel-red-btn">Bekor qilish</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- State 7: Error View -->
+          <div id="fileErrorView" class="file-error-view hidden" role="alert">
+            <div class="error-circle-icon">
+              <svg class="icon-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <h3>Faylni ochib bo‘lmadi</h3>
+            <p id="fileErrorDetail" class="error-reason">Fayl shikastlangan yoki qo‘llab-quvvatlanmaydi.</p>
+            <div class="error-cta-row">
+              <button type="button" id="errorChooseOtherBtn" class="btn-primary">
+                <svg class="icon-17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Boshqa fayl tanlash</span>
+              </button>
+              <button type="button" id="errorHelpBtn" class="btn-outline">Nima qilish kerak?</button>
+            </div>
+            <div id="errorReasonsBox" class="other-reasons-box">
+              <strong>Boshqa mumkin bo‘lgan sabablar</strong>
+              <ul>
+                <li>Fayl hajmi 20 MB dan katta (tarif talab qilinadi)</li>
+                <li>Fayl formati qo‘llab-quvvatlanmaydi (.doc, .xls — eski formatlar)</li>
+                <li>Fayl shikastlangan, parolli PDF yoki skanerlangan rasm</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- State 6: Download Toast -->
+          <div id="downloadToast" class="download-toast hidden" role="status">
+            <span class="toast-check">
+              <svg class="icon-17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <div class="toast-copy">
+              <strong>Fayl yuklab olindi</strong>
+              <span id="toastMeta">-</span>
+            </div>
+            <span class="toast-sep"></span>
+            <button type="button" id="toastNewFileBtn" class="toast-action">Yangi fayl</button>
+            <button type="button" id="toastCloseBtn" class="toast-close" aria-label="Yopish">
+              <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Bar (Idle / Processing / Error) -->
+        <div id="filesBottomDefault" class="files-bottom-bar">
+          <div class="bottom-lock-note">
+            <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>Fayllar 1 soatdan so‘ng avtomatik o‘chiriladi</span>
+          </div>
+          <div class="header-spacer"></div>
+          <div id="bottomIdleRight" class="bottom-sample-wrap">
+            <span>Bepul · 20 MB gacha ·</span>
+            <button type="button" id="trySampleFileBtn" class="sample-link-btn">Namuna fayl bilan sinab ko‘rish</button>
+          </div>
+          <span id="bottomProcessingRight" class="muted-meta hidden">Sahifani yopmang — o‘girish davom etmoqda</span>
+          <button type="button" id="bottomSupportLink" class="muted-link hidden">Muammo davom etsa — Yordam markazi</button>
+        </div>
+
+        <!-- Bottom Bar (Result State 4) -->
+        <div id="filesBottomResult" class="files-bottom-bar result-bar hidden">
+          <div class="pagination-controls">
+            <button type="button" id="prevPageBtn" class="page-arrow-btn" aria-label="Oldingi bet">
+              <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span id="pageIndicator" class="page-indicator tabular">1 / 1 bet</span>
+            <button type="button" id="nextPageBtn" class="page-arrow-btn" aria-label="Keyingi bet">
+              <svg class="icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+
+          <button type="button" id="zoomToggleBtn" class="zoom-btn tabular" title="Masshtabni o‘zgartirish">
+            <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <span id="zoomLabel">100%</span>
+          </button>
+
+          <div class="header-spacer"></div>
+
+          <div class="result-stats tabular">
+            <span><strong id="resWordsCount">0</strong> <span class="muted">so‘z</span></span>
+            <span><strong id="resChangedCount">0</strong> <span class="muted">harf almashtirildi</span></span>
+            <span id="resSpellPill" class="spell-ok-pill">
+              <svg class="icon-13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span id="resSpellLabel">Imlo xatosi yo‘q</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile File Dropzone Card -->
+      <div id="mobileFileDropzone" class="mobile-file-upload" role="button" tabindex="0">
+        <svg class="icon-28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <strong>Faylni tanlang</strong>
+        <span>DOCX, PDF, TXT, XLSX, SRT · 20 MB gacha bepul</span>
+        <button type="button" id="mobileUploadBtn" class="btn-primary full-w">Fayl yuklash</button>
+      </div>
+    </section>
+
+    <!-- Section 3: Features (4 cards) -->
+    <section class="features-grid" aria-label="Afzalliklar">
+      <article class="feature-card">
+        <div class="feature-icon">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>Avtomatik aniqlash</h3>
+        <p>Matn qaysi alifboda yozilganini o‘zi aniqlaydi — tanlash shart emas.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 16 6-12 6 12"/><path d="M8 12h8"/><path d="m16 20 2 2 4-4"/></svg>
+        </div>
+        <h3>Imlo tekshiruvi</h3>
+        <p>Xato so‘zlarni belgilaydi va bir bosishda to‘g‘ri variantga almashtiradi.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <h3>12+ format</h3>
+        <p>DOCX, PDF, XLSX, TXT, CSV, JSON, SRT va boshqa fayllar tuzilmasi saqlanadi.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">
+          <svg class="icon-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3>Maxfiy va bepul</h3>
+        <p>Ro‘yxatdan o‘tish talab qilinmaydi, matnlar uchinchi shaxslarga berilmaydi.</p>
+      </article>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-copy">© 2026 matn.hubservis.uz — O‘zbek tili uchun bepul vosita</span>
+      <div class="header-spacer"></div>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" data-info-tab="about">Loyiha haqida</button>
+        <button type="button" class="footer-link-btn" data-info-tab="guide">Qo‘llanma</button>
+        <button type="button" class="footer-link-btn" data-info-tab="api">API</button>
+        <button type="button" class="footer-link-btn" data-info-tab="contact">Aloqa</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Inline Word Correction Popover -->
+  <div id="wordSuggestPopover" class="word-suggest-popover hidden" role="dialog" aria-label="To‘g‘ri so‘z tavsiyalari"></div>
+
+  <!-- Info Modal (About / Guide / API / Contact) -->
+  <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card compact">
+      <div class="modal-head">
+        <h3 id="infoModalTitle">Ma’lumot</h3>
+        <button type="button" id="closeInfoModalBtn" class="icon-square-btn" aria-label="Yopish">
+          <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="infoModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Billing & Google Auth Modal (for > 20 MB up to 2 GB) -->
+  <div id="billingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="billingModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="billingModalTitle">Tariflar va katta fayllar (2 GB gacha)</h3>
+          <p class="modal-sub">20 MB gacha barcha konvertatsiya bepul. 20 MB dan 2 GB gacha fayllar uchun Google orqali kirib tarif tanlang.</p>
+        </div>
+        <button type="button" id="closeBillingModalBtn" class="icon-square-btn" aria-label="Yopish">
+          <svg class="icon-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="billingPendingNotice" class="modal-notice hidden"></div>
+
+        <div class="modal-step">
+          <div class="step-head"><span class="step-badge">1-qadam</span><h4>Google hisob bilan kirish</h4></div>
+          <div id="modalAuthLoggedOut" class="auth-panel">
+            <p>To‘lovni hisobingizga biriktirish va 2 GB gacha fayllarga ruxsat olish uchun Google orqali kiring.</p>
+            <button type="button" id="modalGoogleLoginBtn" class="btn-google-mini">
+              <svg class="icon-16" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3.02c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.28v3.12A12 12 0 0 0 12 24Z"/>
+                <path fill="#FBBC05" d="M5.28 14.27A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.27V6.61H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.39l4-3.12Z"/>
+                <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.61l4 3.12C6.23 6.88 8.88 4.77 12 4.77Z"/>
+              </svg>
+              <span>Google bilan kirish</span>
+            </button>
+          </div>
+          <div id="modalAuthLoggedIn" class="auth-panel is-ok hidden">
+            <div><strong id="modalUserName">-</strong> <span id="modalUserEmail" class="muted-meta"></span></div>
+            <span id="modalUserPlanBadge" class="script-pill is-accent">Tekin</span>
+          </div>
+        </div>
+
+        <div class="modal-step">
+          <div class="step-head"><span class="step-badge">2-qadam</span><h4>Tarifni tanlang</h4></div>
+          <div class="plans-grid">
+            <button type="button" class="plan-card active" data-plan-id="pass_24h">
+              <div class="plan-top"><strong>Bir kunlik (2 GB gacha)</strong><span class="tabular">15 000 so‘m</span></div>
+              <p>24 soat davomida 20 MB dan 2 GB gacha barcha formatdagi fayllar.</p>
+            </button>
+            <button type="button" class="plan-card" data-plan-id="pro_monthly">
+              <div class="plan-top"><strong>Oylik Pro (2 GB gacha)</strong><span class="tabular">49 000 so‘m</span></div>
+              <p>30 kun davomida 2 GB gacha cheksiz fayllar va ustuvor oqim.</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-step">
+          <div class="step-head"><span class="step-badge">3-qadam</span><h4>To‘lov usuli</h4></div>
+          <div class="provider-row">
+            <button type="button" class="provider-btn active" data-provider="click">Click</button>
+            <button type="button" class="provider-btn" data-provider="payme">Payme</button>
+            <button type="button" class="provider-btn" data-provider="uzcard">Uzcard / Humo</button>
+          </div>
+          <div id="checkoutResultBanner" class="modal-notice hidden"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span id="checkoutAmountLabel" class="muted-meta tabular">Tanlangan: 15 000 so‘m (Click)</span>
+        <div class="modal-foot-btns">
+          <button type="button" id="cancelBillingBtn" class="btn-outline">Bekor qilish</button>
+          <button type="button" id="checkoutBtn" class="btn-primary">To‘lovga o‘tish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script src="translit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

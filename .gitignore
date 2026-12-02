@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Runtime & user uploads/jobs
+work/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Environment & secrets
+.env
+.env.*
+
+# Node / temporary packages
+node_modules/
+package-lock.json
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.swp
