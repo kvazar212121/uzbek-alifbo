@@ -81,9 +81,7 @@
     mobileMenuBtn: document.getElementById('mobileMenuBtn'),
     mobileDrawer: document.getElementById('mobileDrawer'),
     mobileThemeBtn: document.getElementById('mobileThemeBtn'),
-    mobileSpellLink: document.getElementById('mobileSpellLink'),
     mobileBillingBtn: document.getElementById('mobileBillingBtn'),
-    navSpellBtn: document.getElementById('navSpellBtn'),
     spellPanel: document.getElementById('spellPanel'),
     spellScriptPill: document.getElementById('spellScriptPill'),
     spellSummaryText: document.getElementById('spellSummaryText'),
@@ -891,21 +889,6 @@
   els.mobileSpellSummaryBtn.addEventListener('click', function () {
     renderSpellDrawer();
     els.spellPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  });
-
-  els.navSpellBtn.addEventListener('click', function () {
-    document.getElementById('converterSection').scrollIntoView({ behavior: 'smooth' });
-    if (els.inputText.value.trim()) {
-      fetchSpellcheck(els.inputText.value, state.text.from);
-      renderSpellDrawer();
-    } else {
-      els.inputText.focus();
-    }
-  });
-
-  els.mobileSpellLink.addEventListener('click', function () {
-    els.mobileDrawer.classList.add('hidden');
-    els.navSpellBtn.click();
   });
 
   els.spellRecheckBtn.addEventListener('click', function () {
