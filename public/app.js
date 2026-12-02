@@ -1894,7 +1894,7 @@
   var INFO_CONTENT = {
     about: {
       title: 'Loyiha haqida',
-      html: '<p><strong>matn.hubservis.uz</strong> — o‘zbek tili uchun tezkor alifbo konvertori va imlo tekshiruvi platformasi.</p>' +
+      html: '<p><strong>matn.antiplagiat.uz</strong> — o‘zbek tili uchun tezkor alifbo konvertori va imlo tekshiruvi platformasi.</p>' +
         '<p>Eski lotin (1995: O‘, G‘, Sh, Ch), Yangi lotin (Ö, Ğ, Ş, Ç) va Kirill (Ў, Ғ, Ш, Ч) alifbolari o‘rtasida kontekstual qoidalar asosida aniq o‘giradi.</p>'
     },
     guide: {
@@ -1905,13 +1905,13 @@
     api: {
       title: 'Dasturchilar uchun API',
       html: '<p>Matnni dasturiy tarzda o‘girish va imlo tekshirish uchun ochiq JSON API:</p>' +
-        '<pre>POST https://matn.hubservis.uz/api/translit\nContent-Type: application/json\n\n{\n  "text": "O‘zbekiston Respublikasi",\n  "from_script": "auto",\n  "to_script": "latin2026"\n}</pre>' +
-        '<pre>POST https://matn.hubservis.uz/api/spellcheck\nContent-Type: application/json\n\n{\n  "text": "Normatv hujjat",\n  "script": "auto"\n}</pre>'
+        '<pre>POST https://matn.antiplagiat.uz/api/translit\nContent-Type: application/json\n\n{\n  "text": "O‘zbekiston Respublikasi",\n  "from_script": "auto",\n  "to_script": "latin2026"\n}</pre>' +
+        '<pre>POST https://matn.antiplagiat.uz/api/spellcheck\nContent-Type: application/json\n\n{\n  "text": "Normatv hujjat",\n  "script": "auto"\n}</pre>'
     },
     contact: {
       title: 'Aloqa va yordam',
       html: '<p>Takliflar, xatoliklar yoki hamkorlik bo‘yicha:</p>' +
-        '<p>Sayt: <strong>matn.hubservis.uz</strong><br>Email: <strong>info@hubservis.uz</strong></p>'
+        '<p>Sayt: <strong>matn.antiplagiat.uz</strong><br>Asosiy platforma: <strong>antiplagiat.uz</strong></p>'
     }
   };
 

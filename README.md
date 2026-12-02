@@ -1,4 +1,4 @@
-# matn.hubservis.uz — O‘zbek Alifbo Konvertori
+# matn.antiplagiat.uz — O‘zbek Alifbo Konvertori
 
 O‘zbek tili uchun **Eski lotin (1995)**, **Yangi lotin (Ö, Ğ, Ş, Ç)** va **Kirill** alifbolari o‘rtasida kontekstual matn va fayl konvertori hamda imlo tekshiruvi platformasi.
 
