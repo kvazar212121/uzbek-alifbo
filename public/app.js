@@ -693,25 +693,6 @@
     }
     pop.appendChild(list);
 
-    var foot = document.createElement('div');
-    foot.className = 'word-pop-foot';
-    var dictBtn = document.createElement('button');
-    dictBtn.type = 'button';
-    dictBtn.className = 'word-pop-dict-btn';
-    dictBtn.textContent = '+ Lug‘atga qo‘shish';
-    dictBtn.addEventListener('click', function () {
-      closeWordSuggestPopover();
-      fetch('api/spellcheck/add-word', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ word: issue.word, script: state.text.spellDetectedScript })
-      }).then(function () {
-        scheduleAutoSpellcheck(true);
-      });
-    });
-    foot.appendChild(dictBtn);
-    pop.appendChild(foot);
-
     pop.classList.remove('hidden');
 
     var spanEls = els.inputBackdrop.querySelectorAll('[data-spell-idx="' + issueIdx + '"]');
@@ -895,21 +876,6 @@
         sb.addEventListener('click', function () { applyIssueFix(issue, s); });
         suggs.appendChild(sb);
       });
-
-      var addDict = document.createElement('button');
-      addDict.type = 'button';
-      addDict.className = 'btn-ghost-sm';
-      addDict.textContent = '+ Lug‘atga';
-      addDict.addEventListener('click', function () {
-        fetch('api/spellcheck/add-word', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ word: issue.word, script: state.text.spellDetectedScript })
-        }).then(function () {
-          scheduleAutoSpellcheck(true);
-        });
-      });
-      suggs.appendChild(addDict);
 
       li.appendChild(left);
       li.appendChild(suggs);
