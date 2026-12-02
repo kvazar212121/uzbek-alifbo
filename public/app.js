@@ -66,15 +66,12 @@
     mobileClearBtn: document.getElementById('mobileClearBtn'),
     mobileCopyBtn: document.getElementById('mobileCopyBtn'),
     mobileDownloadTxtBtn: document.getElementById('mobileDownloadTxtBtn'),
-    mobileOptionsToggle: document.getElementById('mobileOptionsToggle'),
-    mobileOptionsBody: document.getElementById('mobileOptionsBody'),
-    mobileOptionsSummary: document.getElementById('mobileOptionsSummary'),
-    mobileApostropheMode: document.getElementById('mobileApostropheMode'),
-    mobilePreserveUrls: document.getElementById('mobilePreserveUrls'),
-    apostropheMode: document.getElementById('apostropheMode'),
-    preserveUrls: document.getElementById('preserveUrls'),
-    settingsDropdownBtn: document.getElementById('settingsDropdownBtn'),
-    settingsPopover: document.getElementById('settingsPopover'),
+    langDropdownBtn: document.getElementById('langDropdownBtn'),
+    currentLangLabel: document.getElementById('currentLangLabel'),
+    langPopover: document.getElementById('langPopover'),
+    userAccountBtn: document.getElementById('userAccountBtn'),
+    userInitialLabel: document.getElementById('userInitialLabel'),
+    userAccountPopover: document.getElementById('userAccountPopover'),
     themeToggle: document.getElementById('themeToggle'),
     themeIconMoon: document.getElementById('themeIconMoon'),
     themeIconSun: document.getElementById('themeIconSun'),
@@ -160,8 +157,6 @@
     resSpellLabel: document.getElementById('resSpellLabel'),
     // Auth & Modals
     googleLoginBtn: document.getElementById('googleLoginBtn'),
-    authLoggedOutBox: document.getElementById('authLoggedOutBox'),
-    authLoggedInBox: document.getElementById('authLoggedInBox'),
     userNameLabel: document.getElementById('userNameLabel'),
     userPlanPill: document.getElementById('userPlanPill'),
     openBillingBtn: document.getElementById('openBillingBtn'),
@@ -993,54 +988,118 @@
   els.downloadTextBtn.addEventListener('click', downloadPlainText);
   els.mobileDownloadTxtBtn.addEventListener('click', downloadPlainText);
 
-  // ---- Settings & Theme ----
-  function updateSettingsSummary() {
-    var apLabel = state.text.apostrophe === 'ʼ' ? 'ʼ rasmiy' : "' oddiy";
-    var urlLabel = state.text.preserveUrls ? 'URL saqlanadi' : 'URL o‘giriladi';
-    els.mobileOptionsSummary.textContent = apLabel + ' · ' + urlLabel;
+  // ---- UI Language Switcher (O‘zbekcha / Русский / English) & Theme ----
+  var UI_I18N = {
+    uz: {
+      label: 'O‘zbekcha',
+      navConverter: 'Matn o‘girish',
+      navFiles: 'Fayllar',
+      navAntiplag: 'Antiplag tekshirish',
+      navAi: 'SI detektorga tekshirish',
+      inputPlaceholder: 'Matn yozing yoki joylashtiring (Ctrl+V)...',
+      outputPlaceholder: 'O‘girilgan matn natijasi shu yerda ko‘rinadi...',
+      paste: 'Joylashtirish',
+      copy: 'Nusxa olish',
+      filesHeading: 'Fayllarni o‘girish',
+      chooseFile: 'Kompyuterdan tanlash',
+      dropTitle: 'Faylni shu yerga tashlang',
+      dropSub: 'O‘girish avtomatik boshlanadi — tugmani bosish shart emas',
+      download: 'Yuklab olish'
+    },
+    ru: {
+      label: 'Русский',
+      navConverter: 'Конвертация',
+      navFiles: 'Файлы',
+      navAntiplag: 'Проверка Antiplag',
+      navAi: 'ИИ-детектор',
+      inputPlaceholder: 'Введите или вставьте текст (Ctrl+V)...',
+      outputPlaceholder: 'Результат конвертации появится здесь...',
+      paste: 'Вставить',
+      copy: 'Копировать',
+      filesHeading: 'Конвертация файлов',
+      chooseFile: 'Выбрать с компьютера',
+      dropTitle: 'Перетащите файл сюда',
+      dropSub: 'Конвертация начнётся автоматически — нажимать кнопку не нужно',
+      download: 'Скачать'
+    },
+    en: {
+      label: 'English',
+      navConverter: 'Text converter',
+      navFiles: 'Files',
+      navAntiplag: 'Antiplag check',
+      navAi: 'AI detector',
+      inputPlaceholder: 'Type or paste text (Ctrl+V)...',
+      outputPlaceholder: 'Converted text will appear here...',
+      paste: 'Paste',
+      copy: 'Copy',
+      filesHeading: 'Convert files',
+      chooseFile: 'Choose from computer',
+      dropTitle: 'Drop your file here',
+      dropSub: 'Conversion starts automatically — no need to press a button',
+      download: 'Download'
+    }
+  };
+
+  function applyUiLanguage(lang) {
+    var t = UI_I18N[lang] || UI_I18N.uz;
+    if (!UI_I18N[lang]) lang = 'uz';
+    els.currentLangLabel.textContent = t.label;
+    els.langPopover.querySelectorAll('.lang-option').forEach(function (btn) {
+      var active = btn.getAttribute('data-ui-lang') === lang;
+      btn.classList.toggle('active', active);
+      var chk = btn.querySelector('.lang-check');
+      if (chk) chk.classList.toggle('hidden', !active);
+    });
+    var navConv = document.querySelector('[data-nav="converter"]');
+    var navFiles = document.querySelector('[data-nav="files"]');
+    var extLinks = document.querySelectorAll('.header-nav .nav-external span');
+    if (navConv) navConv.textContent = t.navConverter;
+    if (navFiles) navFiles.textContent = t.navFiles;
+    if (extLinks[0]) extLinks[0].textContent = t.navAntiplag;
+    if (extLinks[1]) extLinks[1].textContent = t.navAi;
+    els.inputText.placeholder = t.inputPlaceholder;
+    els.outputText.placeholder = t.outputPlaceholder;
+    var pasteSpan = els.pasteBtn.querySelector('span');
+    if (pasteSpan) pasteSpan.textContent = t.paste;
+    els.copyBtnLabel.textContent = t.copy;
+    els.mobileCopyBtn.textContent = t.copy;
+    var secH2 = document.querySelector('#filesSection .section-header h2');
+    if (secH2) secH2.textContent = t.filesHeading;
+    var chooseSpan = els.chooseFileBtn.querySelector('span');
+    if (chooseSpan) chooseSpan.textContent = t.chooseFile;
+    if (state.file.viewState === 'idle') {
+      els.dropzoneTitle.textContent = t.dropTitle;
+      els.dropzoneSubtitle.textContent = t.dropSub;
+    }
+    var dlSpan = els.fileDownloadMainBtn.querySelector('span');
+    if (dlSpan) dlSpan.textContent = t.download;
+    try { localStorage.setItem('matn_ui_lang', lang); } catch (_e) {}
   }
 
-  function syncSettingsControls() {
-    els.apostropheMode.value = state.text.apostrophe;
-    els.mobileApostropheMode.value = state.text.apostrophe;
-    els.preserveUrls.checked = state.text.preserveUrls;
-    els.mobilePreserveUrls.checked = state.text.preserveUrls;
-    updateSettingsSummary();
-  }
+  var savedUiLang = 'uz';
+  try { savedUiLang = localStorage.getItem('matn_ui_lang') || 'uz'; } catch (_e) {}
+  applyUiLanguage(savedUiLang);
 
-  els.apostropheMode.addEventListener('change', function () {
-    state.text.apostrophe = els.apostropheMode.value;
-    syncSettingsControls();
-    runTextConversion();
-  });
-
-  els.mobileApostropheMode.addEventListener('change', function () {
-    state.text.apostrophe = els.mobileApostropheMode.value;
-    syncSettingsControls();
-    runTextConversion();
-  });
-
-  els.preserveUrls.addEventListener('change', function () {
-    state.text.preserveUrls = els.preserveUrls.checked;
-    syncSettingsControls();
-    runTextConversion();
-  });
-
-  els.mobilePreserveUrls.addEventListener('change', function () {
-    state.text.preserveUrls = els.mobilePreserveUrls.checked;
-    syncSettingsControls();
-    runTextConversion();
-  });
-
-  els.settingsDropdownBtn.addEventListener('click', function (ev) {
+  els.langDropdownBtn.addEventListener('click', function (ev) {
     ev.stopPropagation();
-    var open = els.settingsPopover.classList.toggle('hidden');
-    els.settingsDropdownBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    els.userAccountPopover.classList.add('hidden');
+    var hidden = els.langPopover.classList.toggle('hidden');
+    els.langDropdownBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
   });
 
-  els.mobileOptionsToggle.addEventListener('click', function () {
-    var hidden = els.mobileOptionsBody.classList.toggle('hidden');
-    els.mobileOptionsToggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+  els.langPopover.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-ui-lang]');
+    if (!btn) return;
+    applyUiLanguage(btn.getAttribute('data-ui-lang'));
+    els.langPopover.classList.add('hidden');
+    els.langDropdownBtn.setAttribute('aria-expanded', 'false');
+  });
+
+  els.userAccountBtn.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    els.langPopover.classList.add('hidden');
+    var hidden = els.userAccountPopover.classList.toggle('hidden');
+    els.userAccountBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
   });
 
   els.mobileMenuBtn.addEventListener('click', function () {
@@ -1051,9 +1110,13 @@
     if (!els.wordSuggestPopover.contains(ev.target) && ev.target !== els.inputText) {
       closeWordSuggestPopover();
     }
-    if (!els.settingsPopover.contains(ev.target) && !els.settingsDropdownBtn.contains(ev.target)) {
-      els.settingsPopover.classList.add('hidden');
-      els.settingsDropdownBtn.setAttribute('aria-expanded', 'false');
+    if (!els.langPopover.contains(ev.target) && !els.langDropdownBtn.contains(ev.target)) {
+      els.langPopover.classList.add('hidden');
+      els.langDropdownBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (!els.userAccountPopover.contains(ev.target) && !els.userAccountBtn.contains(ev.target)) {
+      els.userAccountPopover.classList.add('hidden');
+      els.userAccountBtn.setAttribute('aria-expanded', 'false');
     }
     if (!els.formatMenu.contains(ev.target) && !els.fileFormatMenuBtn.contains(ev.target)) {
       els.formatMenu.classList.add('hidden');
@@ -1897,8 +1960,9 @@
   function renderAuthState() {
     var b = state.billing;
     if (b.authenticated && b.user) {
-      els.authLoggedOutBox.classList.add('hidden');
-      els.authLoggedInBox.classList.remove('hidden');
+      els.googleLoginBtn.classList.add('hidden');
+      els.userAccountBtn.classList.remove('hidden');
+      els.userInitialLabel.textContent = (b.user.name || 'U').trim().charAt(0).toUpperCase() || 'U';
       els.userNameLabel.textContent = b.user.name;
       els.userPlanPill.textContent = b.user.is_pro ? 'Pro 2 GB' : 'Tekin';
 
@@ -1908,8 +1972,9 @@
       els.modalUserEmail.textContent = b.user.email;
       els.modalUserPlanBadge.textContent = b.user.is_pro ? 'Pro faol (2 GB)' : 'Tekin (20 MB)';
     } else {
-      els.authLoggedOutBox.classList.remove('hidden');
-      els.authLoggedInBox.classList.add('hidden');
+      els.googleLoginBtn.classList.remove('hidden');
+      els.userAccountBtn.classList.add('hidden');
+      els.userAccountPopover.classList.add('hidden');
       els.modalAuthLoggedOut.classList.remove('hidden');
       els.modalAuthLoggedIn.classList.add('hidden');
     }
@@ -1942,7 +2007,7 @@
   }
 
   els.openBillingBtn.addEventListener('click', function () {
-    els.settingsPopover.classList.add('hidden');
+    els.userAccountPopover.classList.add('hidden');
     openBillingModal('');
   });
 
@@ -2024,7 +2089,6 @@
 
   // Init
   syncScriptTabsUI();
-  syncSettingsControls();
   setFileViewState('idle');
   refreshAuthMe();
 })();
